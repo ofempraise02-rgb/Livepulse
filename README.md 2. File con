@@ -1,0 +1,10 @@
+# LivePulse
+
+Live sports monitoring platform.
+
+## Initial coverage
+- Tennis
+- Table tennis
+
+## Project goal
+Monitor live sports events and measure data arrival latency.
