@@ -68,6 +68,7 @@ function connect(){
  ws.onclose=()=>{statusEl.textContent='Disconnected — reconnecting';statusEl.className='bad';setTimeout(connect,2500)};
  ws.onerror=()=>ws.close();
 }
-connect();
+try{const savedEvents=JSON.parse(localStorage.getItem('livepulse_events')||'[]');if(Array.isArray(savedEvents)){events=savedEvents.slice(-40);count=events.length;document.getElementById('count').textContent=count;render();}}catch(error){console.warn('History restore failed',error);}
+ connect();
 </script>
 </body></html>
