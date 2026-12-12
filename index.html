@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LivePulse | Live Sports Monitor</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Arial,sans-serif;background:#0d1117;color:#e6edf3}
+body{margin:0;padding:20px;max-width:950px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;color:#7ee787}.sub{color:#9da7b3;margin-top:6px}
+.panel{background:#161b22;border:1px solid #30363d;border-radius:14px;padding:16px;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:#0d1117;border:1px solid #30363d;border-radius:10px;padding:12px}
+.stat strong{display:block;font-size:1.4rem;margin-top:5px}
+label,select{font-size:1rem}select{background:#0d1117;color:#e6edf3;border:1px solid #484f58;border-radius:8px;padding:9px}
+#status{font-weight:600}.good{color:#7ee787}.bad{color:#ff7b72}
+.event{border-top:1px solid #30363d;padding:12px 0}.muted{color:#9da7b3;font-size:.9rem}
+.warning{border-left:4px solid #d29922;padding-left:12px;color:#eac54f}
+</style>
+</head>
+<body>
+<header><div><h1>LivePulse</h1><div class="sub">Tennis & table tennis event monitoring prototype</div></div>
+<div id="status" class="bad">Connecting…</div></header>
+<section class="panel warning"><strong>Demo mode:</strong> Events below are simulated. This prototype is not connected to real sports data and must not be used for betting decisions.</section>
+<section class="panel">
+<div class="stats">
+<div class="stat">Events received<strong id="count">0</strong></div>
+<div class="stat">Latest receipt age<strong id="age">—</strong></div>
+<div class="stat">Measured feed delay<strong id="latency">—</strong></div>
+</div>
+<p><label for="sport">Sport filter: </label>
+<select id="sport"><option>All</option><option>Tennis</option><option>Table tennis</option></select></p>
+</section>
+<section class="panel"><h2>Event feed</h2><div id="feed"><p class="muted">Waiting for demo events…</p></div></section>
+<script>
+const statusEl=document.getElementById('status'), feed=document.getElementById('feed');
+let count=0, events=[];
+function render(){
+ const filter=document.getElementById('sport').value;
+ const shown=events.filter(e=>filter==='All'||e.sport===filter);
+ feed.innerHTML=shown.length?'':'<p class="muted">No events for this filter yet.</p>';
+ shown.slice().reverse().forEach(e=>{
+  const item=document.createElement('div');item.className='event';
+  const delay=e.server_received_time_ms-e.source_event_time_ms;
+  item.innerHTML=`<strong>${e.sport}: ${e.event}</strong><div>${e.detail}</div><div class="muted">Demo source-to-server timestamp difference: ${delay} ms</div>`;
+  feed.appendChild(item);
+ });
+}
+document.getElementById('sport').addEventListener('change',render);
+function connect(){
+ const scheme=location.protocol==='https:'?'wss':'ws';
+ const ws=new WebSocket(`${scheme}://${location.host}/ws`);
+ ws.onopen=()=>{statusEl.textContent='Connected (demo)';statusEl.className='good'};
+ ws.onmessage=msg=>{
+  const e=JSON.parse(msg.data);count++;events.push(e);events=events.slice(-40);
+  document.getElementById('count').textContent=count;
+  document.getElementById('age').textContent='0 s';
+  document.getElementById('latency').textContent=(e.server_received_time_ms-e.source_event_time_ms)+' ms';
+  render();
+ };
+ ws.onclose=()=>{statusEl.textContent='Disconnected — reconnecting';statusEl.className='bad';setTimeout(connect,2500)};
+ ws.onerror=()=>ws.close();
+}
+connect();
+</script>
+</body></html>
