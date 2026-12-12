@@ -37,7 +37,10 @@ label,select{font-size:1rem}select{background:#0d1117;color:#e6edf3;border:1px s
 <p><label for="sport">Sport filter: </label>
 <select id="sport"><option>All</option><option>Tennis</option><option>Table tennis</option></select></p>
 </section>
-<section class="panel"><h2>Event feed</h2><div id="feed"><p class="muted">Waiting for demo events…</p></div></section>
+<section class="panel">
+<h2>🎾 Real Live Tennis Matches</h2>
+<div id="real-tennis" class="muted">Loading live tennis matches...</div>
+</section><section class="panel"><h2>Event feed</h2><div id="feed"><p class="muted">Waiting for demo events…</p></div></section>
 <script>
 const statusEl=document.getElementById('status'), feed=document.getElementById('feed');
 let count=0, events=[];
@@ -69,6 +72,32 @@ function connect(){
  ws.onerror=()=>ws.close();
 }
 try{const savedEvents=JSON.parse(localStorage.getItem('livepulse_events')||'[]');if(Array.isArray(savedEvents)){events=savedEvents.slice(-40);count=events.length;document.getElementById('count').textContent=count;render();}}catch(error){console.warn('History restore failed',error);}
+
+async function loadRealTennis(){
+  const box=document.getElementById('real-tennis');
+  try{
+    const response=await fetch('/api/tennis/live');
+    if(!response.ok) throw new Error('API error: '+response.status);
+    const result=await response.json();
+    const matches=Array.isArray(result)?result:result.data||[];
+    box.innerHTML='';
+    if(!matches.length){
+      box.textContent='No live tennis matches right now.';
+      return;
+    }
+    matches.slice(0,20).forEach(match=>{
+      const item=document.createElement('pre');
+      item.style.whiteSpace='pre-wrap';
+      item.style.overflowWrap='anywhere';
+      item.textContent=JSON.stringify(match,null,2);
+      box.appendChild(item);
+    });
+  }catch(error){
+    box.textContent='Could not load tennis matches: '+error.message;
+  }
+}
+loadRealTennis();
+
  connect();
 </script>
 </body></html>
