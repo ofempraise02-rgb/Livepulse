@@ -100,16 +100,18 @@ async function loadRealTennis(){
       const p2=match.players?.p2?.name||'Player 2';
       const tournament=match.tournament?.name||match.tournament_name||'Tennis tournament';
       const status=match.event_status||match.status||'Live';
+const score=match.score||{};
+const sets=formatScore(match.sets??score.sets??'Not available');
+const games=formatScore(match.games??score.games??'Not available');
 
-      const sets=Array.isArray(match.sets)
-        ? match.sets.join(' - ')
-        : 'Not available';
-
-      let games='Not available';
-      if(Array.isArray(match.games)&&Array.isArray(match.games[0])&&Array.isArray(match.games[1])){
-        games=match.games[0].map((g,i)=>g+'-'+(match.games[1][i]??'?')).join('   ');
-      }
-
+function formatScore(value){
+  if(Array.isArray(value)){
+    return value.map(row=>Array.isArray(row)?row.join('-'):String(row)).join(' | ');
+  }
+  return typeof value==='object'&&value!==null
+    ?JSON.stringify(value)
+    :String(value);
+}
       const heading=document.createElement('strong');
       heading.textContent=p1+' vs '+p2;
       heading.style.fontSize='1.1rem';
