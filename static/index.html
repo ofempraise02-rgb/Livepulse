@@ -85,34 +85,53 @@ async function loadRealTennis(){
       box.textContent='No live tennis matches right now.';
       return;
     }
+    
     matches.slice(0,20).forEach(match=>{
-  const item=document.createElement('div');
-  item.className='event';
-  item.style.background='#0d1117';
-  item.style.border='1px solid #30363d';
-  item.style.borderRadius='10px';
-  item.style.padding='14px';
-  item.style.marginBottom='12px';
+      const item=document.createElement('div');
+      item.className='event';
 
-  const title=match.name||match.match_name||match.event_name||'Tennis match';
-  const tournament=match.tournament_name||match.tournament||'Tournament information unavailable';
-  const status=match.event_status||match.status||'Status unavailable';
-  const score=match.score||match.result||'Score unavailable';
-  const players=Array.isArray(match.players)?match.players.map(p=>p.name||p).join(' vs '):'';
+      item.style.background='#0d1117';
+      item.style.border='1px solid #30363d';
+      item.style.borderRadius='10px';
+      item.style.padding='14px';
+      item.style.marginBottom='12px';
 
-  const heading=document.createElement('strong');
-  heading.textContent=title;
-  item.appendChild(heading);
+      const p1=match.players?.p1?.name||'Player 1';
+      const p2=match.players?.p2?.name||'Player 2';
+      const tournament=match.tournament?.name||match.tournament_name||'Tennis tournament';
+      const status=match.event_status||match.status||'Live';
 
-  [tournament,status,players,score].filter(Boolean).forEach(value=>{
-    const line=document.createElement('div');
-    line.style.marginTop='7px';
-    line.textContent=typeof value==='object'?JSON.stringify(value):value;
-    item.appendChild(line);
-  });
+      const sets=Array.isArray(match.sets)
+        ? match.sets.join(' - ')
+        : 'Not available';
 
-  box.appendChild(item);
-});
+      let games='Not available';
+      if(Array.isArray(match.games)&&Array.isArray(match.games[0])&&Array.isArray(match.games[1])){
+        games=match.games[0].map((g,i)=>g+'-'+(match.games[1][i]??'?')).join('   ');
+      }
+
+      const heading=document.createElement('strong');
+      heading.textContent=p1+' vs '+p2;
+      heading.style.fontSize='1.1rem';
+      item.appendChild(heading);
+
+      [tournament,'Status: '+status,'Sets: '+sets,'Games: '+games].forEach(value=>{
+        const line=document.createElement('div');
+        line.style.marginTop='8px';
+        line.textContent=value;
+        item.appendChild(line);
+      });
+
+      if(Array.isArray(match.points)){
+        const points=document.createElement('div');
+        points.style.marginTop='8px';
+        points.textContent='Points: '+match.points.join(' - ');
+        item.appendChild(points);
+      }
+
+      box.appendChild(item);
+    });
+
   }catch(error){
     box.textContent='Could not load tennis matches: '+error.message;
   }
