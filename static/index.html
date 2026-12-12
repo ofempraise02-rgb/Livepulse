@@ -86,12 +86,33 @@ async function loadRealTennis(){
       return;
     }
     matches.slice(0,20).forEach(match=>{
-      const item=document.createElement('pre');
-      item.style.whiteSpace='pre-wrap';
-      item.style.overflowWrap='anywhere';
-      item.textContent=JSON.stringify(match,null,2);
-      box.appendChild(item);
-    });
+  const item=document.createElement('div');
+  item.className='event';
+  item.style.background='#0d1117';
+  item.style.border='1px solid #30363d';
+  item.style.borderRadius='10px';
+  item.style.padding='14px';
+  item.style.marginBottom='12px';
+
+  const title=match.name||match.match_name||match.event_name||'Tennis match';
+  const tournament=match.tournament_name||match.tournament||'Tournament information unavailable';
+  const status=match.event_status||match.status||'Status unavailable';
+  const score=match.score||match.result||'Score unavailable';
+  const players=Array.isArray(match.players)?match.players.map(p=>p.name||p).join(' vs '):'';
+
+  const heading=document.createElement('strong');
+  heading.textContent=title;
+  item.appendChild(heading);
+
+  [tournament,status,players,score].filter(Boolean).forEach(value=>{
+    const line=document.createElement('div');
+    line.style.marginTop='7px';
+    line.textContent=typeof value==='object'?JSON.stringify(value):value;
+    item.appendChild(line);
+  });
+
+  box.appendChild(item);
+});
   }catch(error){
     box.textContent='Could not load tennis matches: '+error.message;
   }
