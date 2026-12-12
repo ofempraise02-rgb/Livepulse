@@ -59,6 +59,7 @@ function connect(){
  ws.onopen=()=>{statusEl.textContent='Connected (demo)';statusEl.className='good'};
  ws.onmessage=msg=>{
   const e=JSON.parse(msg.data);count++;events.push(e);events=events.slice(-40);
+  localStorage.setItem('livepulse_events',JSON.stringify(events));
   document.getElementById('count').textContent=count;
   document.getElementById('age').textContent='0 s';
   document.getElementById('latency').textContent=(e.server_received_time_ms-e.source_event_time_ms)+' ms';
